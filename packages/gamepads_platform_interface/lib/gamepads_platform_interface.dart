@@ -35,6 +35,13 @@ abstract class GamepadsPlatformInterface extends PlatformInterface {
   /// Stops this device immediately without affecting other controllers.
   Future<bool> stopRumble(String gamepadId) async => false;
 
+  /// Enables or disables the operating system's own gestures on the Back and
+  /// Home buttons (iOS/macOS: screenshot, screen recording, game overlay).
+  /// While disabled the buttons are delivered to the app immediately.
+  /// Applies to connected and later connected controllers. Returns false on
+  /// platforms without such gestures.
+  Future<bool> setSystemGesturesEnabled({required bool enabled}) async => false;
+
   static void validateRumble(double low, double high, Duration duration) {
     if (!low.isFinite ||
         low < 0 ||

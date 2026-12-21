@@ -60,6 +60,13 @@ class Gamepads {
   static Future<bool> stopRumble(String gamepadId) =>
       _platform.stopRumble(gamepadId);
 
+  /// Enables or disables the operating system's gestures on the Back and Home
+  /// buttons, such as the iOS/macOS screenshot and screen recording shortcuts.
+  /// Disable them while the app needs those buttons, then enable them again.
+  /// Returns false on platforms without such gestures.
+  static Future<bool> setSystemGesturesEnabled({required bool enabled}) =>
+      _platform.setSystemGesturesEnabled(enabled: enabled);
+
   static Future<List<GamepadController>> list() => _platform.listGamepads();
 
   static Stream<GamepadEvent> get events => _platform.gamepadEventsStream;

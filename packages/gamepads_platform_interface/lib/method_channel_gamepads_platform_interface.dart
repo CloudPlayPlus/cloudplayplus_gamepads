@@ -25,7 +25,7 @@ class MethodChannelGamepadsPlatformInterface extends GamepadsPlatformInterface {
     }).toList();
   }
 
-  Future<bool> _rumbleCall(String method, Map<String, Object> arguments) async {
+  Future<bool> _boolCall(String method, Map<String, Object> arguments) async {
     try {
       return await _channel.invokeMethod<bool>(method, arguments) ?? false;
     } on MissingPluginException {
@@ -37,11 +37,15 @@ class MethodChannelGamepadsPlatformInterface extends GamepadsPlatformInterface {
 
   @override
   Future<bool> hasRumble(String gamepadId) =>
-      _rumbleCall('hasRumble', {'gamepadId': gamepadId});
+      _boolCall('hasRumble', {'gamepadId': gamepadId});
 
   @override
   Future<bool> stopRumble(String gamepadId) =>
-      _rumbleCall('stopRumble', {'gamepadId': gamepadId});
+      _boolCall('stopRumble', {'gamepadId': gamepadId});
+
+  @override
+  Future<bool> setSystemGesturesEnabled({required bool enabled}) =>
+      _boolCall('setSystemGesturesEnabled', {'enabled': enabled});
 
   @override
   Future<bool> rumble(
@@ -59,7 +63,7 @@ class MethodChannelGamepadsPlatformInterface extends GamepadsPlatformInterface {
         (lowFrequency == 0 && highFrequency == 0)) {
       return stopRumble(gamepadId);
     }
-    return _rumbleCall('rumble', {
+    return _boolCall('rumble', {
       'gamepadId': gamepadId,
       'lowFrequency': lowFrequency,
       'highFrequency': highFrequency,
