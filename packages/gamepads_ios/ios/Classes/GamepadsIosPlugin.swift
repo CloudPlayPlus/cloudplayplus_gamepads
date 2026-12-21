@@ -6,6 +6,7 @@ public class GamepadsIosPlugin: NSObject, FlutterPlugin {
   private var channel: FlutterMethodChannel!
   private var controllerIds = [GCController: Int]()
   private var nextControllerId = 1
+  private var systemGesturesEnabled = true
   private var rumbleBackend: Any?
   @available(iOS 14.0, *)
   private var rumble: GamepadRumble {
@@ -51,6 +52,14 @@ public class GamepadsIosPlugin: NSObject, FlutterPlugin {
             let high = args["highFrequency"] as? Double,
             let duration = args["durationMillis"] as? Int else { result(false); return }
       result(rumble.set(controller, low: low, high: high, duration: duration))
+    } else if call.method == "setSystemGesturesEnabled" {
+      guard #available(iOS 14.0, *), let args = call.arguments as? [String: Any],
+            let enabled = args["enabled"] as? Bool else { result(false); return }
+      systemGesturesEnabled = enabled
+      for controller in GCController.controllers() {
+        applySystemGestureState(controller)
+      }
+      result(true)
     } else if call.method == "listGamepads" {
       let gamepads = controllerIds.compactMap { (controller, id) -> [String: Any]? in
         guard let vendorName = controller.vendorName else { return nil }
@@ -83,6 +92,8 @@ public class GamepadsIosPlugin: NSObject, FlutterPlugin {
       controllerIds[controller] = nextControllerId
       nextControllerId += 1
     }
+
+    if #available(iOS 14.0, *) { applySystemGestureState(controller) }
 
     guard let gamepad = controller.extendedGamepad else { return }
     let gamepadId = controllerIds[controller]!
@@ -137,6 +148,16 @@ public class GamepadsIosPlugin: NSObject, FlutterPlugin {
         self?.sendEvent(gamepadId: gamepadId, key: name, value: pressed ? 1.0 : 0.0, isAnalog: false)
       }
     }
+  }
+
+  /// Back (screenshot / screen recording) and Home (game overlay) are claimed
+  /// by the system by default, which delays or withholds them from the app.
+  @available(iOS 14.0, *)
+  private func applySystemGestureState(_ controller: GCController) {
+    guard let gamepad = controller.extendedGamepad else { return }
+    let state: GCControllerElement.SystemGestureState = systemGesturesEnabled ? .enabled : .disabled
+    gamepad.buttonOptions?.preferredSystemGestureState = state
+    gamepad.buttonHome?.preferredSystemGestureState = state
   }
 
   private func sendEvent(gamepadId: Int, key: String, value: Float, isAnalog: Bool) {

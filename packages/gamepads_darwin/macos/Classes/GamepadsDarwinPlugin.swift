@@ -50,6 +50,12 @@ public class GamepadsDarwinPlugin: NSObject, FlutterPlugin {
                   let high = args["highFrequency"] as? Double,
                   let duration = args["durationMillis"] as? Int else { result(false); return }
             result(rumble.set(controller, low: low, high: high, duration: duration))
+        case "setSystemGesturesEnabled":
+            guard #available(macOS 11.0, *),
+                  let args = call.arguments as? [String: Any],
+                  let enabled = args["enabled"] as? Bool else { result(false); return }
+            gamepads.setSystemGesturesEnabled(enabled)
+            result(true)
         case "listGamepads":
             result(listGamepads())
         default:

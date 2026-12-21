@@ -6,6 +6,8 @@ class GamepadsListener {
     var listener: ((Int, GCExtendedGamepad, GCControllerElement) -> Void)?
 
     private var gamepadIds: [ObjectIdentifier: Int] = [:]
+    private var systemGesturesEnabled = true
+
     init() {
         NotificationCenter.default.addObserver(
             self,
@@ -37,6 +39,7 @@ class GamepadsListener {
                 if gamepads.contains(where: { $0 === gamepad }) { return }
                 gamepads.append(gamepad)
                 let gamepadId = getAndSetPlayerId(of: gamepad)
+                if #available(macOS 11.0, *) { applySystemGestureState(gamepad) }
 
                 gamepad.valueChangedHandler = { gamepad, element in
                     if let listener = self.listener {
@@ -52,6 +55,21 @@ class GamepadsListener {
             if let pad = controller.extendedGamepad { gamepadIds.removeValue(forKey: ObjectIdentifier(pad)) }
             gamepads.removeAll(where: { $0 == controller.extendedGamepad })
         }
+    }
+
+    @available(macOS 11.0, *)
+    func setSystemGesturesEnabled(_ enabled: Bool) {
+        systemGesturesEnabled = enabled
+        gamepads.forEach(applySystemGestureState)
+    }
+
+    /// Back (screenshot / screen recording) and Home (game overlay) are claimed
+    /// by the system by default, which delays or withholds them from the app.
+    @available(macOS 11.0, *)
+    private func applySystemGestureState(_ gamepad: GCExtendedGamepad) {
+        let state: GCControllerElement.SystemGestureState = systemGesturesEnabled ? .enabled : .disabled
+        gamepad.buttonOptions?.preferredSystemGestureState = state
+        gamepad.buttonHome?.preferredSystemGestureState = state
     }
 
     func gamepad(for id: Int) -> GCExtendedGamepad? {
